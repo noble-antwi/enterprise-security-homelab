@@ -99,4 +99,51 @@
     </mitre>
   </rule>
 
+  <!--
+    100506: a successful sign-in. A login response that issued a token is the
+    definition of success; a failure issues nothing and carries an error.
+    The path check keeps token renewals (which also carry a token) out, and
+    already covers the OIDC callback that Keycloak sign-in will use.
+  -->
+  <rule id="100506" level="3">
+    <if_sid>100500</if_sid>
+    <field name="type">^response$</field>
+    <field name="request.path" type="pcre2">^auth/[^/]+/login(/|$)|^auth/[^/]+/oidc/callback$</field>
+    <field name="response.auth.client_token">^hmac-sha256:</field>
+    <description>Vault: $(response.auth.display_name) signed in from $(request.remote_address)</description>
+  </rule>
+
+  <!--
+    100507: password guessing that worked. A sign-in from an address that
+    failed several times in the last 5 minutes. Kept below Vault's own user
+    lockout (5 failures), which would otherwise refuse the sign-in.
+  -->
+  <rule id="100507" level="12" frequency="3" timeframe="300">
+    <if_sid>100506</if_sid>
+    <if_matched_sid>100501</if_matched_sid>
+    <same_field>request.remote_address</same_field>
+    <description>Vault: $(response.auth.display_name) signed in from $(request.remote_address) after repeated failed logins: possible successful password guessing</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <!--
+    100508: a sign-in refused because the account is locked out (or the
+    login is otherwise not allowed). Vault answers "permission denied" here,
+    not "invalid credentials", even when the password is right. Scoped to
+    login paths, because the web UI raises "permission denied" on page load.
+  -->
+  <rule id="100508" level="8">
+    <if_sid>100500</if_sid>
+    <field name="type">^response$</field>
+    <field name="request.path" type="pcre2">^auth/[^/]+/login(/|$)</field>
+    <field name="error">^permission denied$</field>
+    <description>Vault: sign-in refused on $(request.path) from $(request.remote_address): account locked out or not allowed</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
 </group>

@@ -198,6 +198,21 @@ alert arrive from the new file.
 | 100503 | 5 | 100500 | - | invalid or expired token used on `request.path` |
 | 100504 | 1 | 100503 | - | the web UI checking its own expired session (`auth/token/lookup-self`); recorded, not alerted |
 | 100505 | 10 | 100504 | T1550.001 | 10 of those in 2 minutes from the same `request.remote_address` (stolen-token testing) |
+| 100506 | 3 | 100500 | - | `response.auth.display_name` signed in from `request.remote_address` (a login response that issued a token) |
+| 100507 | 12 | 100506 | T1110, T1078 | a sign-in from an address with 3 failed logins in the last 5 minutes (guessing that worked); live test pending |
+| 100508 | 8 | 100500 | T1110 | a sign-in refused with `permission denied` on a login path: the account is locked out, or the login is not allowed |
+
+Added 2026-11-25. 100506 and 100508 were proven live; 100507 loads and
+awaits its live test. Two lessons from building them:
+- **A locked account answers differently.** After 5 wrong passwords Vault
+  locks the user for 15 minutes and then refuses even the correct password,
+  with `permission denied` rather than `invalid credentials`. A rule written
+  only for the second wording would see nothing while an attack on a locked
+  account continued; 100508 watches for the first, on login paths only.
+- **The fingerprint tells right from wrong.** Vault records the password as
+  an HMAC, never in clear, but the same password always gives the same HMAC.
+  Comparing it with a known good sign-in shows whether a refused attempt used
+  the right password, without the password ever appearing in the log.
 
 Three lessons from building it:
 - **Write the rule from the log, not the screen.** The web UI reports a bad
