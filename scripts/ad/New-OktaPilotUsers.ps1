@@ -37,7 +37,10 @@ Import-Module ActiveDirectory
 
 $Root       = (Get-ADDomain).DistinguishedName      # DC=corp,DC=biirabank,DC=com
 $UsersOU    = "OU=Users,OU=BIIRA,$Root"
-$GroupsOU   = "OU=SecurityGroups,OU=Groups,OU=BIIRA,$Root"
+# The group lives in the pilot OU too, so Okta's group import can be scoped to this
+# one OU. Pointing Okta at OU=SecurityGroups would also sync the tiered admin groups,
+# which Okta does not need (least privilege applies to what is synced, too).
+$GroupsOU   = "OU=Okta Pilot,OU=Users,OU=BIIRA,$Root"
 $PilotName  = 'Okta Pilot'
 $PilotOU    = "OU=$PilotName,$UsersOU"
 $GroupName  = 'SG-OKTA-Pilot'
@@ -70,7 +73,7 @@ if (Get-ADOrganizationalUnit -Filter "DistinguishedName -eq '$PilotOU'") {
   Write-Host "OU $Done`:  $PilotOU"
 }
 
-# 3. The pilot group, beside the other SG-OKTA-* groups. Okta can import by OU or by group.
+# 3. The pilot group, inside the pilot OU (created in step 2, so it exists by now).
 if (Get-ADGroup -Filter "Name -eq '$GroupName'") {
   Write-Host "Group exists, skipped: $GroupName"
 } else {
