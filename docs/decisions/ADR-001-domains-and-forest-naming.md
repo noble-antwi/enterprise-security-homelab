@@ -71,11 +71,22 @@ Set these at Cloudflare on day one, so nobody can send mail as `@biirabank.com`:
 
 ```
 TXT  biirabank.com          "v=spf1 -all"
-TXT  _dmarc.biirabank.com   "v=DMARC1; p=reject; rua=mailto:nobleantwi3@gmail.com"
+TXT  _dmarc.biirabank.com   "v=DMARC1; p=reject; rua=mailto:dmarc@biirabank.com"
 MX   biirabank.com          0 .          (null MX, RFC 7505)
 ```
 
 This is a real control (a phishable domain is a finding), it costs nothing, and it is a good screenshot for the compliance write-up.
+
+> **Amendment, 3 December 2026: the domain now receives mail.** The rebuilt Okta org needed working addresses on `biirabank.com`: one for its administrator, and one for each lab persona so activation and password-reset emails arrive (`enterprise-iam-lab` `docs/04`). Cloudflare Email Routing was enabled instead of the null MX. It **receives and forwards only**; the domain still sends no mail of its own.
+>
+> | Record | Was planned | Now |
+> |---|---|---|
+> | MX | `0 .` (null MX) | `route1`, `route2`, `route3.mx.cloudflare.net`, managed by Email Routing |
+> | SPF | `v=spf1 -all` | `v=spf1 include:_spf.mx.cloudflare.net ~all`, managed by Email Routing |
+> | DKIM | none | `cf2024-1._domainkey`, Cloudflare's key for signing forwarded mail |
+> | DMARC | `p=reject` | **Still to add**, with reports to an address on the domain |
+>
+> Routing rules: one named address for the Okta administrator, and a **catch-all** delivering every other address to the operator's inbox, so the personas need no mailbox each. The decision trades the strongest anti-spoofing posture (null MX, hard-fail SPF) for a working identity lab; DMARC with `p=reject` keeps spoofing of the domain refused.
 
 ### 6. Keep the tenants alive
 

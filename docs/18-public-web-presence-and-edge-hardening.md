@@ -93,6 +93,6 @@ The site was scanned by an independent grader before any hardening and again aft
 ## 9. Outstanding
 
 - **SSL Labs** grade capture, a second independent scoreboard covering the TLS work specifically.
-- **SPF, DMARC and null-MX** records so the domain cannot be used to spoof email, per `ADR-001`.
+- **DMARC** with `p=reject`, so the domain cannot be used to spoof email. Since December 2026 the domain receives mail through Cloudflare Email Routing for the identity lab, which replaced the planned null MX and set SPF; see the amendment in `ADR-001`.
 - **WAF managed rules** enabled, with a screenshot of Security Events showing a genuine blocked request.
 - **Screenshots owed**: the Transform Rule with its six headers, the TLS minimum version setting, and the `workers.dev` routes disabled.
