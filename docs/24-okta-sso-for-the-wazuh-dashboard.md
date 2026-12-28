@@ -1,8 +1,8 @@
 # 24. Single sign-on for the Wazuh dashboard with Okta, and the agent on DC01
 
-**Purpose**: Records how `SIEM01`'s Wazuh dashboard was made to trust Okta for sign-in, so that who may use the SIEM, and with which permissions, is decided by each person's role in Active Directory instead of by accounts kept inside Wazuh. The chapter covers the two permission layers in Wazuh, the SAML authentication domain added to the indexer, the role mapping and why the most privileged mapping can only be changed with the admin certificate, the dashboard offering single sign-on while keeping a break-glass local administrator, the proof of an analyst signing in with a read-only role, and the Okta AD agent's footprint on `DC01`. The identity side (the Okta org, the AD import, the role groups and the SAML application) is in the identity repository.
+**Purpose**: Records how `SIEM01`'s Wazuh dashboard was made to trust Okta for sign-in, so that who may use the SIEM, and with which permissions, is decided by each person's role in Active Directory instead of by accounts kept inside Wazuh. The chapter covers the two permission layers in Wazuh, the SAML authentication domain added to the indexer, the role mapping and why the most privileged mapping can only be changed with the admin certificate, the dashboard offering single sign-on while keeping a break-glass local administrator, the proof of an analyst signing in with a read-only role, the second permission layer (the Wazuh server's own roles, including a custom role for detection engineers), the joiner, mover, leaver and contractor tests, and the Okta AD agent's footprint on `DC01`. The identity side (the Okta org, the AD import, the role groups and the SAML application) is in the identity repository.
 
-**Status**: Indexer SAML authentication, role mapping, dashboard login options and an end-to-end analyst sign-in complete. Next steps in section 9.
+**Status**: Both permission layers mapped; platform administrator, analyst, detection engineer, contractor, mover and leaver all proven end to end. Next steps in section 11.
 
 Related: [enterprise-iam-lab `docs/04`](https://github.com/noble-antwi/enterprise-iam-lab/blob/main/docs/04-okta-ad-sourced-roles-and-saml.md) (the Okta side: AD as the source, role groups by rule, the SAML application), `docs/23` (Keycloak, the lab's other identity provider), `docs/22` (the lab CA and LDAPS on `DC01`, used by the Okta agent), `docs/20` (detection engineering on `SIEM01`), `scripts/ad/New-OktaPilotUsers.ps1` (the pilot population).
 
@@ -21,9 +21,11 @@ A SIEM holds the most sensitive view of the estate: every alert, every log, ever
 | Default prompt | **SAML challenges**, basic authentication stays enabled but silent | People are sent to Okta; the local login is still there for emergencies |
 | Roles source | The assertion attribute **`Roles`**, holding the person's `APP-Wazuh-` groups | One attribute, agreed with the identity provider, carrying only this tool's roles |
 | Analysts | **Read-only** (`readall`, `kibana_user`) | Least privilege: viewing alerts needs no write access |
-| Detection engineers | Read-only for now | Editing rules and decoders needs a custom role, built deliberately later |
-| Platform administrators | **`all_access`** | Full control of the SIEM |
-| Mapping changes | **In the file, loaded with `securityadmin`** | One source of truth; and the most privileged mapping refuses changes from the interface anyway (section 5) |
+| Detection engineers | Read-only data, plus a **custom server role** to edit rules, decoders and lists | Least privilege for the job: write detections, nothing else (section 8) |
+| Platform administrators | **`all_access`** (data) and **`administrator`** (server) | Full control of the SIEM |
+| Restarting the manager | **Platform administrators only** | Separation of duties: an engineer writes and tests a rule; an administrator makes it live |
+| Mapping changes (indexer) | **In the file, loaded with `securityadmin`** | One source of truth; and the most privileged mapping refuses changes from the interface anyway (section 5) |
+| Mapping changes (server) | Server management, Security, Roles mapping, **checked through the API** | The interface is where the server layer is configured; the API is what proves what was saved (section 8) |
 
 ## 3. Two permission layers
 
@@ -34,7 +36,7 @@ Wazuh has two separate permission systems, and single sign-on has to be mapped i
 | **Indexer** (OpenSearch security plugin) | Which **data** a person can read or change: alert, archive and other indices | `config.yml` (how people authenticate) and `roles_mapping.yml` (who gets which role), loaded with `securityadmin` |
 | **Wazuh server** (Wazuh API RBAC) | Which **Wazuh features** a person can use: agents, rules, decoders, configuration | Server management, Security, Roles mapping |
 
-This chapter completes the indexer layer. The server layer is the next step (section 9).
+The two layers know nothing about each other. The only thing they share is the Okta group name carried in the assertion, which is why it must be spelled the same in both. Sections 4 and 5 map the indexer layer; section 8 maps the server layer.
 
 ## 4. The indexer: a SAML authentication domain
 
@@ -126,7 +128,91 @@ An analyst persona, Ama Mensah (AD title SOC Analyst I), chose single sign-on, w
 
 **A lesson on the way.** The first completed sign-in was rejected by the dashboard with HTTP 400, "Invalid requestId". That sign-in page had been left open overnight: the dashboard had sent the request ten hours earlier, the short-lived session cookie holding its request ID had expired, and the answer was rejected as unsolicited. It is replay protection working: an assertion is accepted only as the answer to a request this browser session made. A fresh sign-in succeeded at once.
 
-## 8. The Okta AD agent on DC01
+## 8. The Wazuh server layer
+
+Signed in, the analyst could read alerts but the dashboard reported **no agents registered**. The agents were there; the indexer layer had let her in, but the Wazuh server had not yet been told what she may do.
+
+**How the server sees an SSO user.** The dashboard always calls the Wazuh API as its own service account, `wazuh-wui`, with `run_as: true` in the dashboard's `wazuh.yml`. With `run_as`, the API does not use the service account's roles: it evaluates its **role-mapping rules** against the signed-in person's identity, including the backend roles from the assertion, and acts with only the roles those rules grant. No Okta user is stored in Wazuh; the decision is made again at every sign-in.
+
+**Roles.** Two built-in roles and one custom role cover the five groups:
+
+| Mapping (rule) | Matches (`backend_roles`, FIND) | Server role |
+|---|---|---|
+| `okta-analysts-readonly` | `APP-Wazuh-Analyst-T1`, `-T2`, `-T3`, `APP-Wazuh-DetectionEngineer` | `readonly` |
+| `okta-platformadmin` | `APP-Wazuh-PlatformAdmin` | `administrator` |
+| `okta-detection-engineer` | `APP-Wazuh-DetectionEngineer` | `detection-engineer` (custom) |
+
+The analysts' rule, as the API stores it:
+
+```json
+{ "OR": [
+    { "FIND": { "backend_roles": "APP-Wazuh-Analyst-T1" } },
+    { "FIND": { "backend_roles": "APP-Wazuh-Analyst-T2" } },
+    { "FIND": { "backend_roles": "APP-Wazuh-Analyst-T3" } },
+    { "FIND": { "backend_roles": "APP-Wazuh-DetectionEngineer" } } ] }
+```
+
+`FIND` searches the whole identity for the value, nested fields included, which is the operation Wazuh's own single sign-on guide uses. The variants ending in `$` (`MATCH$`, `FIND$`) demand an **exact** match of the whole field, so a person holding a second group would stop matching. `OR` ("any are true") means any one group is enough.
+
+![The server role mappings](../images/siem/siem-34-server-roles-mapping-okta-groups.png)
+*Figure 24.4: The server's role mappings: the three Okta mappings (100 to 102) beside the two reserved mappings that give the dashboard's own service account its administrator role.*
+
+**The detection engineer role.** `readonly` is too little to write rules and `administrator` far too much: it can remove agents and change users. The custom role holds exactly seven built-in policies:
+
+| Policy | Allows | On |
+|---|---|---|
+| `rules_all_files` | `rules:read`, `rules:delete` | `rule:file:*` |
+| `rules_all_resourceless` | `rules:update` | all |
+| `decoders_all_files` | `decoders:read`, `decoders:delete` | `decoder:file:*` |
+| `decoders_all_resourceless` | `decoders:update` | all |
+| `lists_all_rules` | `lists:read`, `lists:delete` | `list:file:*` |
+| `lists_all_resourceless` | `lists:update` | all |
+| `logtest_all_logtest` | `logtest:run` | all |
+
+Restarting the manager (`cluster:restart`) is deliberately absent. A rule change only takes effect after a restart, so an engineer writes and tests the rule against sample logs, and a platform administrator makes it live: separation of duties as a change-control gate.
+
+![The detection-engineer role](../images/siem/siem-35-detection-engineer-custom-role.png)
+*Figure 24.5: The custom role `detection-engineer` (ID 100) with its seven policies, beside the reserved built-in roles.*
+
+**Proof of least privilege.** Signed in again, the T1 analyst saw all seven agents. Asked to remove one, the server refused:
+
+![The analyst refused when removing an agent](../images/siem/siem-36-analyst-remove-agent-denied.png)
+*Figure 24.6: The read-only analyst can list agents but not remove them: "Permission denied: Resource type: agent:id". The refusal comes from the server layer, not from the dashboard hiding a button.*
+
+**A lesson: the form is not the record.** The mover test (section 9) moved a person into the detection engineer group, and her rule-file buttons stayed disabled. Two API calls in the dashboard's Dev Tools console found the cause in minutes:
+
+```
+GET /security/users/me              (as the user: the roles the server actually granted)
+GET /security/rules?rule_ids=100    (as an administrator: the rule as saved)
+```
+
+The first showed only `detection-engineer`, no `readonly`. The second showed why: the analysts' rule held three `FIND` entries, not four. The fourth row had been typed into the form but was still being edited when the form was saved, and was never stored.
+
+![The saved rule missing a row](../images/siem/siem-37-mapping-rule-saved-without-row.png)
+*Figure 24.7: The analysts' mapping as the API returned it: T1, T3 and T2, and no `APP-Wazuh-DetectionEngineer`, although the form had shown four rows.*
+
+With the row restored, the buttons came alive. That also showed that the roles **stack**: the custom role grants the editing, but the rules page also relies on the cluster and status reads that `readonly` provides. Two habits follow: verify a security change through the API rather than the form that made it, and design custom roles to sit on top of a base role, not to stand alone.
+
+## 9. Lifecycle tests
+
+Each test changed the person's record in AD, never a group, and checked the result at both layers. The identity-side evidence (Okta imports, group rules, the System Log) is in the identity repository, `docs/04`.
+
+| Person | Change | Expected | Result |
+|---|---|---|---|
+| Yaw Darko, Security Platform Administrator | None (joiner) | `all_access` and `administrator` | Full access; "Deploy new agent" available, unlike for analysts |
+| Esi Quaye, Security Contractor | None: no role group | No access | Refused **at Okta**, "User is not assigned to this application"; no assertion was ever issued |
+| Abena Osei, SOC Analyst I | Title changed in AD to Detection Engineer (mover) | `readonly` plus `detection-engineer` | After the next import and her next sign-in: backend role `APP-Wazuh-DetectionEngineer`, rule files editable |
+| Kojo Appiah, SOC Analyst II | Disabled in AD (leaver) | No access | The next sign-in failed at once: Okta checks the password with AD through the agent, and AD refused the disabled account. The next import deactivated him in Okta |
+
+**The mover's timing.** With no SCIM provisioning, Wazuh keeps no account for an Okta user, so nothing has to be pushed to it: a change applies at the person's **next sign-in**, when a new assertion arrives. The session Abena already had open kept the roles it was issued until she signed in again.
+
+![The mover's new backend role](../images/siem/siem-38-mover-backend-role-detection-engineer.png)
+*Figure 24.8: After the title change in AD, the import and a fresh sign-in, the dashboard shows the mover's backend role as `APP-Wazuh-DetectionEngineer`. The indexer roles are unchanged because detection engineers read the same data as analysts.*
+
+![Rule files editable for the detection engineer](../images/siem/siem-39-detection-engineer-rule-files-editable.png)
+*Figure 24.9: The same person on the custom rules page: "Manage rules files" and "Add new rules file" are now available, granted by the server layer.*
+
+## 10. The Okta AD agent on DC01
 
 The Okta AD agent that imports the pilot users and checks their passwords runs on `DC01`:
 
@@ -141,19 +227,20 @@ A domain controller was chosen over `CA01`, the only other Windows server, becau
 
 The installer's evidence trail was worth reading. After a first failed attempt, later installs silently skipped choosing the service account and never created the agent's service: a leftover program file had made the installer take its **upgrade** path. Its log recorded the decision (`OktaUpgradeFromModernAgent` set to 1 because an existing `OktaAgentService.exe` was found). Moving the leftover folders aside, with their logs kept, gave a clean install. A sign-in app installed briefly on `DC01` while registering the agent was removed again; the registration code is approved from an administrator's own device instead (identity repository, `docs/04` section 5).
 
-## 9. Next steps
+## 11. Next steps
 
-1. **The Wazuh server layer**: map `APP-Wazuh-PlatformAdmin` to the Wazuh `administrator` role and the analyst groups to `readonly`, so signed-in analysts see agents and their alerts.
-2. **Tests**: the platform administrator's full access, the contractor (no role group) refused, the mover's role changing after a title change in AD, and the leaver losing access after being disabled in AD.
-3. **A custom role for detection engineers**: read alerts, and edit rules and decoders, nothing more.
-4. **Okta's System Log into Wazuh**, with detections for administrative changes in Okta and repeated failed sign-ins.
+1. **Okta's System Log into Wazuh**, with detections for administrative changes in Okta, repeated failed sign-ins, and attempts to open an application the person is not assigned to (the contractor test produced exactly that event).
+2. **Separation of duties, end to end**: a detection engineer edits and tests a rule, and a platform administrator restarts the manager to make it live.
+3. **The application tile as SP-initiated sign-in**: users keep one Okta dashboard, while the tile opens the dashboard's own address so every sign-in starts with a request the service provider can match.
 
-## 10. Control mapping
+## 12. Control mapping
 
 | Control | How this chapter meets it |
 |---|---|
 | NIST SP 800-53 AC-2 (Account management) | No local analyst accounts; SIEM access follows the person's AD record through Okta |
-| AC-3 (Access enforcement), AC-6 (Least privilege) | Analysts receive read-only roles; full access only through the administrators' group |
+| AC-2(1) (Automated account management), AC-2(3) (Disable accounts) | The mover's and leaver's access changed from the AD record alone, with no manual step in Okta or Wazuh |
+| AC-3 (Access enforcement), AC-6 (Least privilege) | Analysts receive read-only roles at both layers, and the server refuses changes they attempt; full access only through the administrators' group |
+| AC-5 (Separation of duties), CM-5 (Access restrictions for change) | Detection engineers can change rules but not restart the manager; making a change live stays with platform administrators |
 | AC-6(1) (Authorize access to security functions) | The `all_access` mapping is reserved and changeable only with the admin certificate |
 | IA-2(1) (Multi-factor authentication) | MFA is enforced at Okta for every SSO sign-in |
 | IA-8 / SC-23 (Session authenticity) | Assertions are signed, addressed to this service and accepted only in answer to this session's request |
