@@ -3,8 +3,8 @@
 Edit the static SVG in images/diagrams/, then re-run:
     python scripts/docs/build_animations.py
 
-The static SVG stays the source of truth and is what the PDF build embeds; the
-animated copy is what the chapter shows on GitHub.
+The static SVG stays the source of truth; the animated copy is what the chapter
+shows on GitHub.
 """
 from pathlib import Path
 
