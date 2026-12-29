@@ -25,17 +25,27 @@
   </rule>
 
   <!--
-    100501: a failed login. Vault answers "invalid credentials" for a wrong
-    username and a wrong password alike, so it never reveals which accounts
-    exist. The text comes from a real event (2026-11-05), not from the web
-    UI, which words the same failure differently. Scoped to userpass, the
-    login method in use; when another method is enabled, cause a failure,
-    read its audit line and extend this rule from that.
+    100501: a failed login, wrong username or wrong password.
+    Written from three real logins on 2026-12-28 (wrong username, wrong
+    password, right password):
+      wrong username: error null,                  response.data.error "invalid username or password"
+      wrong password: error "invalid credentials", response.data.error "invalid username or password"
+      right password: no error, a token issued (rule 100506)
+    The one field both failures share is response.data.error, so the rule
+    keys on it. The top-level error alone (the first version of this rule)
+    only ever sees wrong passwords.
+    DEPENDENCY: Vault HMACs response data in the audit log by default. The
+    userpass mount is tuned so this one key is logged in clear (it is a
+    generic message, not a secret):
+      vault auth tune -audit-non-hmac-response-keys=error userpass/
+    Without that tuning this rule cannot match. For another login method,
+    tune its mount the same way, cause one failure and read the line first.
   -->
   <rule id="100501" level="5">
     <if_sid>100500</if_sid>
     <field name="type">^response$</field>
-    <field name="error">invalid credentials</field>
+    <field name="request.path" type="pcre2">^auth/[^/]+/login(/|$)</field>
+    <field name="response.data.error">^invalid username or password$</field>
     <description>Vault: failed login on $(request.path) from $(request.remote_address)</description>
   </rule>
 
