@@ -193,17 +193,18 @@ alert arrive from the new file.
 | ID | Level | Parent | MITRE | Effect |
 |---|---|---|---|---|
 | 100500 | 0 | json decoder | - | Claims every line of `/var/log/vault/audit.log`; silent on its own |
-| 100501 | 5 | 100500 | - | failed login on `request.path` from `request.remote_address` |
+| 100501 | 5 | 100500 | - | failed login (wrong username or wrong password) on a login path: `response.data.error` is "invalid username or password". Needs the userpass mount tuned so `error` is logged in clear (`docs/25` section 3) |
 | 100502 | 10 | 100501 | T1110 | 5 failed logins in 2 minutes from the same `request.remote_address` |
 | 100503 | 5 | 100500 | - | invalid or expired token used on `request.path` |
 | 100504 | 1 | 100503 | - | the web UI checking its own expired session (`auth/token/lookup-self`); recorded, not alerted |
 | 100505 | 10 | 100504 | T1550.001 | 10 of those in 2 minutes from the same `request.remote_address` (stolen-token testing) |
 | 100506 | 3 | 100500 | - | `response.auth.display_name` signed in from `request.remote_address` (a login response that issued a token) |
-| 100507 | 12 | 100506 | T1110, T1078 | a sign-in from an address with 3 failed logins in the last 5 minutes (guessing that worked); live test pending |
+| 100507 | 12 | 100506 | T1110, T1078 | a sign-in from an address with 3 failed logins in the last 5 minutes (guessing that worked); proven live 2026-12-29 |
 | 100508 | 8 | 100500 | T1110 | a sign-in refused with `permission denied` on a login path: the account is locked out, or the login is not allowed |
 
-Added 2026-11-25. 100506 and 100508 were proven live; 100507 loads and
-awaits its live test. Two lessons from building them:
+Added 2026-11-25. 100506 and 100508 were proven live then; 100507 was
+proven on 2026-12-29, after 100501 was rewritten to catch wrong usernames
+(the full story is in `docs/25`). Two lessons from building them:
 - **A locked account answers differently.** After 5 wrong passwords Vault
   locks the user for 15 minutes and then refuses even the correct password,
   with `permission denied` rather than `invalid credentials`. A rule written
@@ -215,9 +216,12 @@ awaits its live test. Two lessons from building them:
   the right password, without the password ever appearing in the log.
 
 Three lessons from building it:
-- **Write the rule from the log, not the screen.** The web UI reports a bad
-  password as "invalid username or password"; the audit log says "invalid
-  credentials". A rule written from the UI wording would never fire.
+- **Write the rule from the log, not the screen, and from every kind of
+  failure.** The audit log reports a wrong password as "invalid credentials"
+  at the top level, but a wrong username leaves that field empty and puts
+  "invalid username or password" in the response data, which Vault
+  fingerprints by default. The first 100501 saw only wrong passwords;
+  `docs/25` covers how that was found and fixed.
 - **A level 0 rule cannot be counted.** Wazuh drops a level 0 match before
   the memory that `if_matched_sid` counting rules read, so 100505 stayed
   silent through 20 test lookups. 100504 is level 1 instead: still below the
