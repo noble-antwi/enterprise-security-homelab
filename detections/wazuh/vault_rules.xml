@@ -114,6 +114,8 @@
     definition of success; a failure issues nothing and carries an error.
     The path check keeps token renewals (which also carry a token) out, and
     already covers the OIDC callback that Keycloak sign-in will use.
+    The token is never in the log: Vault HMACs it, so the value only proves
+    a token was issued ("hmac-sha256:..."), it cannot be used.
   -->
   <rule id="100506" level="3">
     <if_sid>100500</if_sid>
