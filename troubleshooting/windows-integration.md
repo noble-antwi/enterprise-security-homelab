@@ -1,10 +1,10 @@
-# 🖥️ Windows Integration Troubleshooting
+# Windows Integration Troubleshooting
 
-## 📖 Overview
+## Overview
 
 This guide documents common issues encountered during Windows host integration into the Ansible automation platform, based on real implementation experience with Windows 11 Pro and WinRM configuration.
 
-## 🔧 Windows Configuration Issues
+## Windows Configuration Issues
 
 ### Issue 1: WinRM Connection Timeouts
 
@@ -49,10 +49,10 @@ ansible windows -m win_ping           # Ansible connectivity - SUCCESS
 ```
 
 #### **Prevention Strategy**
-✅ **Always configure firewall rules** during initial WinRM setup  
-✅ **Test port connectivity** from Ansible controller before proceeding  
-✅ **Document firewall requirements** for additional Windows hosts  
-✅ **Include firewall configuration** in Windows bootstrap procedures  
+**Always configure firewall rules** during initial WinRM setup  
+**Test port connectivity** from Ansible controller before proceeding  
+**Document firewall requirements** for additional Windows hosts  
+**Include firewall configuration** in Windows bootstrap procedures  
 
 ---
 
@@ -175,7 +175,7 @@ winrs -r:http://localhost:5985 -u:ansible -p:<ANSIBLE_PASSWORD> cmd /c "echo Hel
 
 ---
 
-## 🔧 Ansible Configuration Issues
+## Ansible Configuration Issues
 
 ### Issue 5: Group Variables vs Inline Configuration
 
@@ -216,10 +216,10 @@ ansible_winrm_scheme: http
 ```
 
 #### **Benefits**
-✅ **Clean inventory** - no long configuration lines  
-✅ **Reusable settings** - applies to all Windows hosts  
-✅ **Maintainable** - easy to update credentials centrally  
-✅ **Scalable** - simple to add new Windows systems  
+**Clean inventory** - no long configuration lines  
+**Reusable settings** - applies to all Windows hosts  
+**Maintainable** - easy to update credentials centrally  
+**Scalable** - simple to add new Windows systems  
 
 ---
 
@@ -267,7 +267,7 @@ ansible-playbook playbooks/ping_all_systems.yml
 
 ---
 
-## 🧪 Testing and Validation
+## Testing and Validation
 
 ### Comprehensive Testing Framework
 ```bash
@@ -307,7 +307,7 @@ telnet 192.168.10.3 5985
 curl -v http://192.168.10.3:5985/wsman
 ```
 
-## 🔍 Advanced Troubleshooting
+## Advanced Troubleshooting
 
 ### WinRM Service Debugging
 ```powershell
@@ -350,44 +350,44 @@ ssh nantwi@192.168.10.2 "nc -zv 192.168.10.3 5985"
 sudo tcpdump -i ens33 host 192.168.10.3 and port 5985
 ```
 
-## 🎯 Best Practices Summary
+## Best Practices Summary
 
 ### Windows Configuration
-✅ **Configure firewall rules** during initial setup  
-✅ **Use PowerShell as Administrator** for all configuration  
-✅ **Test WinRM locally** before remote testing  
-✅ **Document user creation process** for consistency  
-✅ **Verify authentication settings** after configuration  
+**Configure firewall rules** during initial setup  
+**Use PowerShell as Administrator** for all configuration  
+**Test WinRM locally** before remote testing  
+**Document user creation process** for consistency  
+**Verify authentication settings** after configuration  
 
 ### Ansible Integration
-✅ **Use group variables** for clean configuration management  
-✅ **Test platform-specific commands** before mixed automation  
-✅ **Implement conditional playbooks** for cross-platform automation  
-✅ **Validate group variables loading** after configuration changes  
-✅ **Use verbose output** for troubleshooting connection issues  
+**Use group variables** for clean configuration management  
+**Test platform-specific commands** before mixed automation  
+**Implement conditional playbooks** for cross-platform automation  
+**Validate group variables loading** after configuration changes  
+**Use verbose output** for troubleshooting connection issues  
 
 ### Security Considerations
-✅ **Plan for password encryption** with Ansible Vault  
-✅ **Consider certificate-based authentication** for production  
-✅ **Monitor Windows user account** for security events  
-✅ **Regular review** of WinRM configuration and access  
-✅ **Network segmentation** to control WinRM access  
+**Plan for password encryption** with Ansible Vault  
+**Consider certificate-based authentication** for production  
+**Monitor Windows user account** for security events  
+**Regular review** of WinRM configuration and access  
+**Network segmentation** to control WinRM access  
 
-## 🚀 Success Metrics
+## Success Metrics
 
 ### Implementation Validation
-- ✅ Windows host responds to `ansible windows -m win_ping`
-- ✅ Cross-platform playbooks execute successfully
-- ✅ Group variables configuration functional
-- ✅ Network connectivity verified from Ansible controller
-- ✅ Windows-specific modules operational
+- Windows host responds to `ansible windows -m win_ping`
+- Cross-platform playbooks execute successfully
+- Group variables configuration functional
+- Network connectivity verified from Ansible controller
+- Windows-specific modules operational
 
 ### Operational Readiness
-- ✅ Windows system integrated into unified automation platform
-- ✅ Cross-platform automation workflows available
-- ✅ Professional configuration management practices implemented
-- ✅ Scalable framework for additional Windows hosts
-- ✅ Enterprise-grade hybrid infrastructure operational
+- Windows system integrated into unified automation platform
+- Cross-platform automation workflows available
+- Professional configuration management practices implemented
+- Scalable framework for additional Windows hosts
+- Enterprise-grade hybrid infrastructure operational
 
 ---
 

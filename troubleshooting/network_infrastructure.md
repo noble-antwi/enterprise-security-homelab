@@ -1,6 +1,6 @@
-# 🌐 Network Infrastructure Troubleshooting
+# Network Infrastructure Troubleshooting
 
-## 🔥 pfSense & Network Infrastructure Issues
+## pfSense & Network Infrastructure Issues
 
 ### Issue 1: Lost Administrative Access After Interface Changes
 
@@ -25,10 +25,10 @@ Disabling the LAN interface removed the primary administrative access path witho
 ```
 
 #### **Prevention Strategy**
-✅ **Always maintain administrative access** during network changes  
-✅ **Configure alternative access methods** before removing primary access  
-✅ **Use blocking rules** instead of disabling interfaces  
-✅ **Test changes in stages** rather than making multiple simultaneous changes  
+**Always maintain administrative access** during network changes  
+**Configure alternative access methods** before removing primary access  
+**Use blocking rules** instead of disabling interfaces  
+**Test changes in stages** rather than making multiple simultaneous changes  
 
 #### **Current Implementation**
 - LAN interface assigned `192.168.99.1` and isolated via firewall rules
@@ -145,7 +145,7 @@ ping 192.168.10.1  # Management gateway
 
 ---
 
-## 🚨 Emergency Network Recovery
+## Emergency Network Recovery
 
 ### Lost pfSense Access Recovery
 1. **Physical console access** to pfSense system

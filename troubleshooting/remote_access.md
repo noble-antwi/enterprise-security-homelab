@@ -1,6 +1,6 @@
-# 🌍 Remote Access & VPN Troubleshooting
+# Remote Access & VPN Troubleshooting
 
-## 🌐 Tailscale & Remote Access Issues
+## Tailscale & Remote Access Issues
 
 ### Issue 1: Complete Connectivity Loss After ISP Migration
 
@@ -61,12 +61,12 @@ Navigate to: login.tailscale.com/admin
 Device Management:
 1. Locate "pfsense-homelab-1" (100.81.37.60) - ONLINE
 2. Click "Subnets" → Approve all subnet routes:
-   ✅ 192.168.10.0/24 (Management)
-   ✅ 192.168.20.0/24 (BlueTeam) 
-   ✅ 192.168.30.0/24 (RedTeam)
-   ✅ 192.168.40.0/24 (DevOps)
-   ✅ 192.168.50.0/24 (EnterpriseLAN)
-   ✅ 192.168.60.0/24 (Monitoring)
+   192.168.10.0/24 (Management)
+   192.168.20.0/24 (BlueTeam) 
+   192.168.30.0/24 (RedTeam)
+   192.168.40.0/24 (DevOps)
+   192.168.50.0/24 (EnterpriseLAN)
+   192.168.60.0/24 (Monitoring)
 
 3. Locate "pfsense-homelab" (100.75.180.98) - OFFLINE
 4. Disable all subnet routes or delete device entirely
@@ -92,10 +92,10 @@ curl http://100.81.37.60  # pfSense GUI via mesh
 ```
 
 #### **Post-Resolution Validation**
-✅ **Local Network Access**: All VLAN resources accessible with Tailscale connected  
-✅ **Remote Mesh Access**: Lab accessible from external networks via Tailscale  
-✅ **Service Functionality**: pfSense, Wazuh, Grafana operational via both methods  
-✅ **Route Optimization**: Traffic routing through correct, online pfSense instance  
+**Local Network Access**: All VLAN resources accessible with Tailscale connected  
+**Remote Mesh Access**: Lab accessible from external networks via Tailscale  
+**Service Functionality**: pfSense, Wazuh, Grafana operational via both methods  
+**Route Optimization**: Traffic routing through correct, online pfSense instance  
 
 #### **Prevention Strategy**
 
@@ -113,7 +113,7 @@ curl http://100.81.37.60  # pfSense GUI via mesh
 
 ---
 
-## 🔍 Tailscale Diagnostic Commands
+## Tailscale Diagnostic Commands
 
 ### pfSense-Side Diagnostics
 ```bash
@@ -147,7 +147,7 @@ ping 100.81.37.60  # pfSense mesh IP
 
 ---
 
-## 🚨 Emergency Access Procedures
+## Emergency Access Procedures
 
 ### Lost Remote Access Recovery
 1. **Use local network access** as primary fallback

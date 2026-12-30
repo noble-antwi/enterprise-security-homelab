@@ -1,5 +1,7 @@
 # Ansible Controller Server Setup & Configuration
 
+> **Historical record.** This chapter describes the original Ansible controller, from before the lab was rebuilt. It will be rebuilt as ANS01 and documented as a new chapter. It is kept to show how the design evolved.
+
 ## Overview
 
 This document details the complete transformation of a standard Ubuntu VM into an enterprise-grade Ansible management server. The implementation establishes professional automation infrastructure with dual-account architecture, static networking, cross-platform management capabilities, and comprehensive Windows integration.
@@ -511,9 +513,9 @@ ip addr show ens37
 ```
 
 **Key indicators:**
-- ✅ IP changed from 192.168.10.50 to 192.168.10.2
-- ✅ No "dynamic" label (static assignment)
-- ✅ Shows "scope global" instead of "scope global dynamic"
+- IP changed from 192.168.10.50 to 192.168.10.2
+- No "dynamic" label (static assignment)
+- Shows "scope global" instead of "scope global dynamic"
 
 #### Step 8: Verify Routing
 
@@ -1272,12 +1274,12 @@ ssh -G hostname | grep identityfile
 This implementation transformed a basic Ubuntu VM into an enterprise-grade Ansible management server following professional best practices:
 
 **Achievements:**
-- ✅ Professional service account architecture
-- ✅ Custom SSH key with descriptive naming
-- ✅ Static IP configuration with cloud-init protection
-- ✅ Cross-platform management (Linux + Windows)
-- ✅ Comprehensive documentation and scripts
-- ✅ Security-focused implementation
+- Professional service account architecture
+- Custom SSH key with descriptive naming
+- Static IP configuration with cloud-init protection
+- Cross-platform management (Linux + Windows)
+- Comprehensive documentation and scripts
+- Security-focused implementation
 
 **Key Principles:**
 - Separation of duties (admin vs automation)
@@ -1290,7 +1292,7 @@ The server is now ready to manage enterprise infrastructure with the same patter
 
 ---
 
-**Implementation Status:** ✅ Complete and Operational  
+**Implementation Status:** Complete and Operational  
 **Related Documentation:**  
 - [Ansible Service Account & Roles](06-ansible-service-account.md) - Service account conceptual architecture  
 - [Ansible Roles Architecture](07-ansible-roles-architecture.md) - Role-based automation framework  

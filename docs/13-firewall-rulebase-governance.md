@@ -139,15 +139,15 @@ Evidence that a control does what its policy claims. Each test is repeatable, an
 |------|---------|------|-----------|----------|--------|
 | 2026-08-15 | Management-plane isolation (baseline) | pfSense web UI load | Admin laptop (VLAN 10) → pfSense admin | Reachable | **True** |
 | 2026-08-15 | Management-plane isolation (baseline) | `Test-NetConnection 192.168.50.1 -Port 443` | DC01 (VLAN 50) → pfSense admin `443` | Reachable now (VLAN 50 not yet tightened) | **True** (baseline) |
-| 2026-08-30 | Management-plane isolation (enforced) | `Test-NetConnection 192.168.50.1 -Port 443` | DC01 (VLAN 50) → pfSense admin `443` | Blocked after ENTERPRISELAN tightened | **False** ✓ |
-| 2026-08-30 | Management-plane isolation (cross-VLAN) | `Test-NetConnection 192.168.10.1 -Port 443` | DC01 (VLAN 50) → Management gateway admin `443` | Blocked | **False** ✓ |
-| 2026-09-04 | RedTeam containment (lateral movement) | `nc -zvw3 192.168.50.2 445` | KALI01 (VLAN 30) → DC01 SMB `445` | Blocked | **Connection timed out** ✓ |
-| 2026-09-04 | RedTeam containment (management plane) | `nc -zvw3 192.168.10.1 443` | KALI01 (VLAN 30) → Management gateway admin `443` | Blocked | **Connection timed out** ✓ |
-| 2026-09-04 | RedTeam usability (RED-03) | `ping -c2 8.8.8.8` | KALI01 (VLAN 30) → internet | Reachable | **0% packet loss** ✓ |
-| 2026-09-04 | RedTeam usability (RED-01) | `nslookup kali.org 192.168.30.1` | KALI01 (VLAN 30) → pfSense resolver | Resolves | **Answer returned** ✓ |
-| 2026-09-04 | RedTeam usability (RED-02) | `timedatectl` after pointing at `192.168.30.1` | KALI01 (VLAN 30) → pfSense NTP | Synchronised | **System clock synchronized: yes** ✓ |
-| 2026-09-06 | ENT-05, agent reporting | Wazuh agent enrolment | DC01 (VLAN 50) → SIEM01 `1514`, `1515` | Agent registers and reports | **Active, agent 001** ✓ |
-| 2026-09-06 | MGMT-12, agent reporting | Wazuh agent enrolment | ADM01 (VLAN 10) → SIEM01 `1514`, `1515` | Agent registers with a VLAN 10 source address | **Active, agent 002, registered `192.168.10.3`** ✓ |
+| 2026-08-30 | Management-plane isolation (enforced) | `Test-NetConnection 192.168.50.1 -Port 443` | DC01 (VLAN 50) → pfSense admin `443` | Blocked after ENTERPRISELAN tightened | **False** |
+| 2026-08-30 | Management-plane isolation (cross-VLAN) | `Test-NetConnection 192.168.10.1 -Port 443` | DC01 (VLAN 50) → Management gateway admin `443` | Blocked | **False** |
+| 2026-09-04 | RedTeam containment (lateral movement) | `nc -zvw3 192.168.50.2 445` | KALI01 (VLAN 30) → DC01 SMB `445` | Blocked | **Connection timed out** |
+| 2026-09-04 | RedTeam containment (management plane) | `nc -zvw3 192.168.10.1 443` | KALI01 (VLAN 30) → Management gateway admin `443` | Blocked | **Connection timed out** |
+| 2026-09-04 | RedTeam usability (RED-03) | `ping -c2 8.8.8.8` | KALI01 (VLAN 30) → internet | Reachable | **0% packet loss** |
+| 2026-09-04 | RedTeam usability (RED-01) | `nslookup kali.org 192.168.30.1` | KALI01 (VLAN 30) → pfSense resolver | Resolves | **Answer returned** |
+| 2026-09-04 | RedTeam usability (RED-02) | `timedatectl` after pointing at `192.168.30.1` | KALI01 (VLAN 30) → pfSense NTP | Synchronised | **System clock synchronized: yes** |
+| 2026-09-06 | ENT-05, agent reporting | Wazuh agent enrolment | DC01 (VLAN 50) → SIEM01 `1514`, `1515` | Agent registers and reports | **Active, agent 001** |
+| 2026-09-06 | MGMT-12, agent reporting | Wazuh agent enrolment | ADM01 (VLAN 10) → SIEM01 `1514`, `1515` | Agent registers with a VLAN 10 source address | **Active, agent 002, registered `192.168.10.3`** |
 
 The change from **True to False**, while `dcdiag`, DNS and internet still pass, is the proof that VLAN 50 is contained: it can use the gateway's DNS/NTP and reach the internet, but cannot reach the pfSense admin UI on any interface, nor pivot into other VLANs. (Ping still succeeds, because ENT-03 permits ICMP, showing the rule is surgical, not a blanket block.)
 

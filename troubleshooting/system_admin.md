@@ -1,6 +1,6 @@
-# 🖥️ System Administration Troubleshooting
+# System Administration Troubleshooting
 
-## 🔧 Network Configuration Issues
+## Network Configuration Issues
 
 ### Issue 1: Netplan Gateway Deprecation Warnings
 
@@ -83,7 +83,7 @@ ls -la /etc/netplan/
 
 ---
 
-## 🔐 SSH & Authentication Issues
+## SSH & Authentication Issues
 
 ### Issue 3: SSH Host Key Verification Failures
 
@@ -133,7 +133,7 @@ ansible all_in_one -m ping
 
 ---
 
-## 💾 Service & Package Management
+## Service & Package Management
 
 ### Issue 5: Rocky Linux Package Installation Conflicts
 
@@ -228,7 +228,7 @@ sudo journalctl -u [service-name] -f
 
 ---
 
-## 🔍 Common Diagnostic Commands
+## Common Diagnostic Commands
 
 ### Service Management
 ```bash

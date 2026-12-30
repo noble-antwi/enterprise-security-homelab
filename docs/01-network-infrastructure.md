@@ -1,10 +1,10 @@
 # Network Infrastructure & pfSense Configuration
 
-##  Overview
+## Overview
 
 This document details the complete network infrastructure setup using **pfSense** as the core firewall and routing platform, implementing enterprise-grade **VLAN segmentation** with a **TP-Link TL-SG108E managed switch**. The architecture provides isolated network segments for different security functions while maintaining centralized control and monitoring.
 
-##  Hardware Architecture
+## Hardware Architecture
 
 ### Core Components
 - **pfSense Firewall**: Dedicated desktop machine with 2 NICs
@@ -135,10 +135,10 @@ Each VLAN subnet uses a structured IP allocation to prevent conflicts and ensure
 ![DHCP Configuration for BlueTeam VLAN](../images/image-3.png)
 
 ### Strategic Benefits
-✅ **Predictable Infrastructure**: Critical systems use static IPs  
-✅ **Conflict Prevention**: Clear separation between static and dynamic ranges  
-✅ **Scalability**: Significant room for future growth  
-✅ **Consistency**: Identical pattern across all VLANs  
+**Predictable Infrastructure**: Critical systems use static IPs  
+**Conflict Prevention**: Clear separation between static and dynamic ranges  
+**Scalability**: Significant room for future growth  
+**Consistency**: Identical pattern across all VLANs  
 
 ## Firewall Rules & Access Control
 

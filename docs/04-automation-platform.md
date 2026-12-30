@@ -1,5 +1,7 @@
 # Automation Platform & Ansible Controller Setup
 
+> **Historical record.** This chapter describes the original automation setup, from before the lab was rebuilt. The controller will be rebuilt as ANS01 and documented as a new chapter. It is kept to show how the design evolved.
+
 ## Overview
 
 This document details the comprehensive setup and configuration of the **Ansible automation platform** managing a hybrid infrastructure environment. The automation controller is strategically deployed within the **Management VLAN** and provides centralized configuration management, orchestration, and infrastructure automation capabilities across both Linux and Windows systems throughout the entire lab environment.
@@ -447,7 +449,7 @@ $ ansible-playbook playbooks/ping_all_systems.yml
 
 PLAY RECAP ************************************************************
 192.168.10.2               : ok=7    changed=0    unreachable=0    failed=0
-192.168.10.3               : ok=7    changed=0    unreachable=0    failed=0  ✅ Windows
+192.168.10.3               : ok=7    changed=0    unreachable=0    failed=0  Windows
 192.168.10.4               : ok=7    changed=0    unreachable=0    failed=0
 192.168.20.2               : ok=7    changed=0    unreachable=0    failed=0
 192.168.60.2               : ok=7    changed=0    unreachable=0    failed=0

@@ -1,10 +1,10 @@
 # SSH Configuration Guide
 
-## 📖 Overview
+## Overview
 
 This guide documents the SSH configuration setup for seamless authentication and friendly hostname access across the enterprise homelab infrastructure.
 
-## 🔑 SSH Key Management
+## SSH Key Management
 
 ### Key Naming Convention
 - **Lab Infrastructure**: `ansible-automation-key` (ED25519)
@@ -19,7 +19,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/ansible-automation-key -C "ansible-lab@homelab-i
 ssh-keygen -t ed25519 -f ~/.ssh/blueteam-homelab-github -C "github-access@homelab"
 ```
 
-## 🔧 SSH Configuration File
+## SSH Configuration File
 
 ### Location
 `~/.ssh/config`
@@ -61,7 +61,7 @@ Host ansible-controller
     User nantwi
 ```
 
-## 🎯 Usage Examples
+## Usage Examples
 
 ### Friendly Hostname Access
 ```bash
@@ -88,7 +88,7 @@ ansible wazuh-server -m ping
 ansible monitoring-server -m shell -a "uptime"
 ```
 
-## 🔒 Security Benefits
+## Security Benefits
 
 ### Key Separation
 - **Purpose-specific keys** prevent credential overlap
@@ -105,7 +105,7 @@ ansible monitoring-server -m shell -a "uptime"
 - **User specification** ensures consistent authentication context
 - **Host-specific configuration** enables granular access control
 
-## 📊 Performance Impact
+## Performance Impact
 
 ### Connection Speed
 - **Direct key selection** eliminates key trial-and-error
@@ -117,7 +117,7 @@ ansible monitoring-server -m shell -a "uptime"
 - **Consistent commands** across different systems
 - **Professional infrastructure** management practices
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 ### Key Permission Issues
 ```bash
@@ -142,25 +142,25 @@ ssh-add -l  # List loaded keys
 ssh -F ~/.ssh/config -T wazuh-server
 ```
 
-## 🎯 Best Practices
+## Best Practices
 
 ### Key Management
-✅ **Use descriptive key names** for easy identification  
-✅ **Separate keys by purpose** (infrastructure vs. external services)  
-✅ **Regular key rotation** for enhanced security  
-✅ **Backup key pairs** securely  
+**Use descriptive key names** for easy identification  
+**Separate keys by purpose** (infrastructure vs. external services)  
+**Regular key rotation** for enhanced security  
+**Backup key pairs** securely  
 
 ### SSH Configuration
-✅ **Document all host entries** with clear purposes  
-✅ **Use IdentitiesOnly** to prevent key conflicts  
-✅ **Group related hosts** logically in config file  
-✅ **Test configuration changes** before deployment  
+**Document all host entries** with clear purposes  
+**Use IdentitiesOnly** to prevent key conflicts  
+**Group related hosts** logically in config file  
+**Test configuration changes** before deployment  
 
 ### Operational Security
-✅ **Monitor SSH access logs** for security events  
-✅ **Regular access review** of configured hosts  
-✅ **Implement proper file permissions** for all SSH files  
-✅ **Use modern key algorithms** (ED25519 preferred)  
+**Monitor SSH access logs** for security events  
+**Regular access review** of configured hosts  
+**Implement proper file permissions** for all SSH files  
+**Use modern key algorithms** (ED25519 preferred)  
 
 ---
 

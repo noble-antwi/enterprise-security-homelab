@@ -1,10 +1,12 @@
 # Observability Stack & Monitoring Infrastructure
 
-## 📖 Overview
+> **Historical record.** This chapter describes the original monitoring server. It no longer exists: its hardware became SIEM01 ([chapter 16](16-siem01-build.md)). Monitoring will be rebuilt as a Proxmox guest, MON01, and documented as a new chapter. It is kept to show how the design evolved.
+
+## Overview
 
 This document details the deployment and configuration of the **observability and monitoring infrastructure** using **Grafana** and **Prometheus** on a dedicated Ubuntu Server 24.04 system. The monitoring stack is strategically deployed within the **Monitoring VLAN (VLAN 60)** to provide centralized visibility into the entire lab infrastructure while maintaining network segmentation and security isolation.
 
-## 🎯 Deployment Objectives
+## Deployment Objectives
 
 ### Primary Goals
 - Establish comprehensive infrastructure monitoring capabilities
@@ -19,7 +21,7 @@ This document details the deployment and configuration of the **observability an
 - **Centralized Approach**: Single monitoring stack serving entire lab infrastructure
 - **Scalable Design**: Foundation for future monitoring expansion
 
-## 🖥️ Server Deployment & Network Configuration
+## Server Deployment & Network Configuration
 
 ### Hardware & System Specifications
 | Component | Details |
@@ -88,12 +90,12 @@ nslookup google.com
 ```
 
 **Verification Results:**
-✅ **Gateway Connectivity**: Successfully reached `192.168.60.1`  
-✅ **Internet Access**: External connectivity confirmed via outbound NAT  
-✅ **DNS Resolution**: Name resolution functional  
-✅ **VLAN Assignment**: Confirmed placement in Monitoring VLAN  
+**Gateway Connectivity**: Successfully reached `192.168.60.1`  
+**Internet Access**: External connectivity confirmed via outbound NAT  
+**DNS Resolution**: Name resolution functional  
+**VLAN Assignment**: Confirmed placement in Monitoring VLAN  
 
-## 🔐 Inter-VLAN Access Configuration
+## Inter-VLAN Access Configuration
 
 ### pfSense Firewall Rule Implementation
 To enable administrative access from the Management VLAN and proper monitoring functionality, specific firewall rules were configured on pfSense.
@@ -131,9 +133,9 @@ ping 192.168.10.1  # pfSense gateway
 ping 192.168.10.2  # Ansible controller
 ```
 
-**Results**: ✅ Bidirectional connectivity established and verified
+**Results**: Bidirectional connectivity established and verified
 
-## 📊 Grafana Deployment & Configuration
+## Grafana Deployment & Configuration
 
 ### Installation Process
 Grafana was installed using the official repository method for Ubuntu systems:
@@ -180,12 +182,12 @@ sudo systemctl status grafana-server
 ![Grafana Dashboard - Initial Access](../images/image-9.png)
 
 ### Initial Configuration Validation
-✅ **Service Status**: Grafana-server active and running  
-✅ **Network Accessibility**: Dashboard accessible from Management VLAN  
-✅ **Web Interface**: Grafana UI responsive and functional  
-✅ **Authentication**: Login process working correctly  
+**Service Status**: Grafana-server active and running  
+**Network Accessibility**: Dashboard accessible from Management VLAN  
+**Web Interface**: Grafana UI responsive and functional  
+**Authentication**: Login process working correctly  
 
-## 🔍 Prometheus Deployment & Configuration
+## Prometheus Deployment & Configuration
 
 ### Installation Process
 Prometheus was installed using the Ubuntu package manager:
@@ -225,7 +227,7 @@ sudo systemctl status prometheus
 - **Query Interface**: PromQL query interface accessible
 - **API Endpoints**: REST API available for integrations
 
-## 🛠️ System Integration & Accessibility
+## System Integration & Accessibility
 
 ### SSH Administrative Access
 SSH access was configured for remote administration and maintenance:
@@ -239,19 +241,19 @@ ssh nantwi@192.168.60.2
 ```
 
 **SSH Access Verification:**
-✅ **Service Status**: SSH daemon active and listening  
-✅ **Network Access**: SSH accessible from Management VLAN  
-✅ **Authentication**: Key-based and password authentication functional  
-✅ **Security**: SSH access controlled by pfSense firewall rules  
+**Service Status**: SSH daemon active and listening  
+**Network Access**: SSH accessible from Management VLAN  
+**Authentication**: Key-based and password authentication functional  
+**Security**: SSH access controlled by pfSense firewall rules  
 
 ### Service Port Summary
 | Service | Port | Protocol | Access URL | Status |
 |---------|------|----------|------------|--------|
-| **Grafana** | 3000 | HTTP | `http://192.168.60.2:3000` | 🟢 Active |
-| **Prometheus** | 9090 | HTTP | `http://192.168.60.2:9090` | 🟢 Active |
-| **SSH** | 22 | TCP | `ssh nantwi@192.168.60.2` | 🟢 Active |
+| **Grafana** | 3000 | HTTP | `http://192.168.60.2:3000` | Active |
+| **Prometheus** | 9090 | HTTP | `http://192.168.60.2:9090` | Active |
+| **SSH** | 22 | TCP | `ssh nantwi@192.168.60.2` | Active |
 
-## 🔧 Current Monitoring Capabilities
+## Current Monitoring Capabilities
 
 ### Grafana Features Available
 - **Dashboard Creation**: Visual dashboard development environment
@@ -273,7 +275,7 @@ ssh nantwi@192.168.60.2
 - **Network Connectivity**: Network reachability monitoring
 - **Service Health**: Application and service status monitoring
 
-## 🚀 Integration Framework
+## Integration Framework
 
 ### Prepared for Expansion
 The monitoring infrastructure is architected to support:
@@ -296,7 +298,7 @@ The monitoring infrastructure is architected to support:
 - **Infrastructure Monitoring**: VM and container metrics
 - **Service Monitoring**: Application availability and performance
 
-## 🔐 Security Implementation
+## Security Implementation
 
 ### Network Security
 - **VLAN Isolation**: Monitoring systems contained within dedicated VLAN
@@ -310,7 +312,7 @@ The monitoring infrastructure is architected to support:
 - **Service Security**: Services running with appropriate user permissions
 - **Network Filtering**: pfSense firewall rules control access patterns
 
-## 📈 Performance & Scalability
+## Performance & Scalability
 
 ### Current Resource Utilization
 - **CPU Usage**: Minimal load during idle state
@@ -324,7 +326,7 @@ The monitoring infrastructure is architected to support:
 - **Dashboard Performance**: Grafana efficient for visualization rendering
 - **High Availability**: Framework supports future HA implementation
 
-## 🔄 Operational Status
+## Operational Status
 
 ### Service Health Monitoring
 ```bash
@@ -342,12 +344,12 @@ curl -I http://192.168.60.2:9090  # Prometheus health
 ### Connectivity Matrix
 | Source | Destination | Protocol | Status |
 |--------|-------------|----------|--------|
-| Management VLAN | Monitoring Server | HTTP/HTTPS | ✅ Accessible |
-| Management VLAN | Monitoring Server | SSH | ✅ Accessible |
-| Monitoring Server | Internet | HTTP/HTTPS | ✅ Accessible |
-| Monitoring Server | Management VLAN | Various | ✅ Accessible |
+| Management VLAN | Monitoring Server | HTTP/HTTPS | Accessible |
+| Management VLAN | Monitoring Server | SSH | Accessible |
+| Monitoring Server | Internet | HTTP/HTTPS | Accessible |
+| Monitoring Server | Management VLAN | Various | Accessible |
 
-## 🎯 Future Enhancement Pipeline
+## Future Enhancement Pipeline
 
 ### Planned Integrations
 - **Node Exporter Deployment**: System metrics across all VLANs
@@ -361,45 +363,45 @@ curl -I http://192.168.60.2:9090  # Prometheus health
 - **Custom Metrics**: Application and service-specific monitoring
 - **Compliance Monitoring**: Security and compliance metric tracking
 
-## ✅ Deployment Validation
+## Deployment Validation
 
 ### Functional Testing Results
-✅ **Grafana Accessibility**: Web interface responsive from Management VLAN  
-✅ **Prometheus Functionality**: Query interface operational and responsive  
-✅ **SSH Connectivity**: Remote administration access functional  
-✅ **Inter-VLAN Communication**: Bidirectional network access verified  
-✅ **Service Persistence**: All services survive system restart  
+**Grafana Accessibility**: Web interface responsive from Management VLAN  
+**Prometheus Functionality**: Query interface operational and responsive  
+**SSH Connectivity**: Remote administration access functional  
+**Inter-VLAN Communication**: Bidirectional network access verified  
+**Service Persistence**: All services survive system restart  
 
 ### Security Validation
-✅ **VLAN Isolation**: Confirmed placement in Monitoring VLAN  
-✅ **Firewall Rules**: Appropriate access controls implemented  
-✅ **Service Security**: Services running with proper permissions  
-✅ **Access Control**: Administrative access properly secured  
+**VLAN Isolation**: Confirmed placement in Monitoring VLAN  
+**Firewall Rules**: Appropriate access controls implemented  
+**Service Security**: Services running with proper permissions  
+**Access Control**: Administrative access properly secured  
 
 ### Integration Verification  
-✅ **Network Integration**: Proper integration with pfSense infrastructure  
-✅ **DNS Resolution**: Name resolution functional across network  
-✅ **Gateway Access**: Routing through pfSense operational  
-✅ **Internet Connectivity**: External access for updates and integrations  
+**Network Integration**: Proper integration with pfSense infrastructure  
+**DNS Resolution**: Name resolution functional across network  
+**Gateway Access**: Routing through pfSense operational  
+**Internet Connectivity**: External access for updates and integrations  
 
-## 📋 Current Deployment Summary
+## Current Deployment Summary
 
 ### Successfully Implemented Components
 | Component | Version | Status | Access Method |
 |-----------|---------|--------|---------------|
-| **Grafana** | Latest OSS | 🟢 Operational | `http://192.168.60.2:3000` |
-| **Prometheus** | Latest Stable | 🟢 Operational | `http://192.168.60.2:9090` |
-| **SSH Service** | OpenSSH | 🟢 Operational | `ssh nantwi@192.168.60.2` |
-| **Network Config** | Static IP | 🟢 Operational | `192.168.60.2/24` |
+| **Grafana** | Latest OSS | Operational | `http://192.168.60.2:3000` |
+| **Prometheus** | Latest Stable | Operational | `http://192.168.60.2:9090` |
+| **SSH Service** | OpenSSH | Operational | `ssh nantwi@192.168.60.2` |
+| **Network Config** | Static IP | Operational | `192.168.60.2/24` |
 
 ### Infrastructure Integration Status
-- **VLAN Assignment**: ✅ Successfully placed in Monitoring VLAN (60)
-- **Network Connectivity**: ✅ Full connectivity with appropriate security controls
-- **Administrative Access**: ✅ Management VLAN access configured and tested
-- **Service Discovery**: ✅ Ready for monitoring target integration
-- **Scalability Foundation**: ✅ Architecture supports future expansion
+- **VLAN Assignment**: Successfully placed in Monitoring VLAN (60)
+- **Network Connectivity**: Full connectivity with appropriate security controls
+- **Administrative Access**: Management VLAN access configured and tested
+- **Service Discovery**: Ready for monitoring target integration
+- **Scalability Foundation**: Architecture supports future expansion
 
 ---
 
-*Observability Stack Status: ✅ Complete and Operational*  
+*Observability Stack Status: Complete and Operational*  
 *Next Phase: [Automation Platform Deployment](04-automation-platform.md)*

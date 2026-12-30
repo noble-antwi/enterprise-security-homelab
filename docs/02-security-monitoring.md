@@ -1,10 +1,12 @@
 # Security Monitoring & Wazuh SIEM Deployment
 
-## 📖 Overview
+> **Historical record.** This chapter describes the lab's first Wazuh server, which has since failed and been retired. The current SIEM is SIEM01, documented in [chapter 16](16-siem01-build.md). It is kept to show how the design evolved.
+
+## Overview
 
 This document details the deployment and configuration of **Wazuh SIEM (Security Information and Event Management)** as the cornerstone of the Blue Team security monitoring infrastructure. The implementation establishes comprehensive security monitoring capabilities using an all-in-one Wazuh deployment on **Rocky Linux 9.6**, strategically positioned within the dedicated **BlueTeam VLAN**.
 
-## 🎯 Deployment Objectives
+## Deployment Objectives
 
 ### Primary Goals
 - Deploy latest **Wazuh SIEM (version 4.12.0)** for comprehensive security monitoring
@@ -17,7 +19,7 @@ This document details the deployment and configuration of **Wazuh SIEM (Security
 - **Network Isolation**: Separated from other lab functions
 - **Security Focus**: Dedicated environment for defensive security operations
 
-## 🖥️ Server Preparation & Network Configuration
+## Server Preparation & Network Configuration
 
 ### Hardware Specifications
 | Component | Details |
@@ -59,9 +61,9 @@ sudo nmcli con up BlueTeam-DHCP
 ```
 
 #### DHCP Test Results
-✅ **Dynamic IP Assignment**: `192.168.20.50/24` (within expected DHCP range)  
-✅ **Gateway Connectivity**: Successfully pinged `192.168.20.1`  
-✅ **VLAN Verification**: Confirmed placement in BlueTeam VLAN  
+**Dynamic IP Assignment**: `192.168.20.50/24` (within expected DHCP range)  
+**Gateway Connectivity**: Successfully pinged `192.168.20.1`  
+**VLAN Verification**: Confirmed placement in BlueTeam VLAN  
 
 ### Static IP Implementation
 
@@ -107,9 +109,9 @@ ping -c 4 192.168.20.1
 ping -c 4 8.8.8.8
 ```
 
-**Results**: ✅ All connectivity tests successful - static configuration operational
+**Results**: All connectivity tests successful - static configuration operational
 
-## 📦 Wazuh SIEM Deployment Process
+## Wazuh SIEM Deployment Process
 
 ### Pre-Installation System Preparation
 
@@ -173,7 +175,7 @@ Upon successful installation, the system provided:
 - **Admin Credentials**: Automatically generated secure password
 - **SSL Certificates**: Automatically configured for HTTPS access
 
-## 🔧 Post-Installation Configuration
+## Post-Installation Configuration
 
 ### Firewall Configuration
 Rocky Linux ships with `firewalld` enabled by default. Essential Wazuh ports were opened for proper operation:
@@ -211,9 +213,9 @@ sudo systemctl status filebeat
 #### Service Status Verification
 ![Wazuh Services Status](../images/image-15.png)
 
-**Service Status**: ✅ All services active and running properly
+**Service Status**: All services active and running properly
 
-## 📊 Wazuh Dashboard Access & Verification
+## Wazuh Dashboard Access & Verification
 
 ### SSH Access to Wazuh Server
 Remote access to the Wazuh server instance for administration and troubleshooting:
@@ -254,7 +256,7 @@ The Wazuh dashboard became accessible immediately after installation:
 - **Compliance Dashboards**: Built-in compliance reporting
 - **Threat Intelligence**: Integrated threat detection capabilities
 
-## 🔐 Security Implementation
+## Security Implementation
 
 ### Network Security
 - **VLAN Isolation**: SIEM contained within BlueTeam VLAN (192.168.20.0/24)
@@ -269,14 +271,14 @@ The Wazuh dashboard became accessible immediately after installation:
 - **Certificate Management**: SSL certificates automatically provisioned
 - **Session Security**: Web-based authentication with session management
 
-## 🎯 Operational Capabilities
+## Operational Capabilities
 
 ### Current SIEM Functionality
-✅ **Real-time Monitoring**: Active security event collection and analysis  
-✅ **Log Management**: Centralized log aggregation and storage  
-✅ **Rule Engine**: Pre-configured security detection rules operational  
-✅ **Dashboard Interface**: Web-based management and monitoring  
-✅ **Agent Framework**: Ready for endpoint agent deployment  
+**Real-time Monitoring**: Active security event collection and analysis  
+**Log Management**: Centralized log aggregation and storage  
+**Rule Engine**: Pre-configured security detection rules operational  
+**Dashboard Interface**: Web-based management and monitoring  
+**Agent Framework**: Ready for endpoint agent deployment  
 
 ### Built-in Security Features
 - **Intrusion Detection**: File integrity monitoring capabilities
@@ -285,7 +287,7 @@ The Wazuh dashboard became accessible immediately after installation:
 - **Threat Intelligence**: Integration with external threat feeds
 - **Incident Response**: Automated response and alerting capabilities
 
-## 🚀 Integration with Lab Infrastructure
+## Integration with Lab Infrastructure
 
 ### Network Integration
 - **VLAN Placement**: Strategic positioning in BlueTeam VLAN
@@ -299,7 +301,7 @@ The Wazuh dashboard became accessible immediately after installation:
 - **Web Dashboard**: HTTPS access for security operations
 - **Remote Monitoring**: Integration prepared for Tailscale mesh VPN
 
-## 📈 Performance & Scalability
+## Performance & Scalability
 
 ### System Resources
 - **CPU Utilization**: Optimized for all-in-one deployment
@@ -313,22 +315,22 @@ The Wazuh dashboard became accessible immediately after installation:
 - **Performance Tuning**: Options for optimizing based on log volume
 - **High Availability**: Foundation prepared for future HA implementation
 
-## 🔄 Deployment Validation
+## Deployment Validation
 
 ### Functional Testing
-✅ **Service Status**: All Wazuh components operational  
-✅ **Web Interface**: Dashboard accessible and responsive  
-✅ **Network Connectivity**: Full connectivity to gateway and internet  
-✅ **Firewall Rules**: Proper port access configured  
-✅ **SSL Certificates**: HTTPS encryption functional  
+**Service Status**: All Wazuh components operational  
+**Web Interface**: Dashboard accessible and responsive  
+**Network Connectivity**: Full connectivity to gateway and internet  
+**Firewall Rules**: Proper port access configured  
+**SSL Certificates**: HTTPS encryption functional  
 
 ### Security Verification
-✅ **VLAN Isolation**: Confirmed placement in BlueTeam VLAN  
-✅ **Access Controls**: Administrative access properly restricted  
-✅ **Service Security**: All services running with appropriate permissions  
-✅ **Network Security**: pfSense firewall rules effective  
+**VLAN Isolation**: Confirmed placement in BlueTeam VLAN  
+**Access Controls**: Administrative access properly restricted  
+**Service Security**: All services running with appropriate permissions  
+**Network Security**: pfSense firewall rules effective  
 
-## ⚠️ Implementation Notes
+## Implementation Notes
 
 ### Rocky Linux Compatibility
 - **Official Support**: Rocky Linux not officially listed by Wazuh
@@ -342,7 +344,7 @@ The Wazuh dashboard became accessible immediately after installation:
 - **Resource Efficiency**: Single-server deployment optimal for lab environment
 - **Future Migration**: Can expand to distributed architecture if needed
 
-## 🛠️ Maintenance & Operations
+## Maintenance & Operations
 
 ### Regular Maintenance Tasks
 - **System Updates**: Regular Rocky Linux security updates
@@ -356,7 +358,7 @@ The Wazuh dashboard became accessible immediately after installation:
 - **Network Connectivity**: Ensure consistent network access
 - **Security Events**: Regular review of security alerts and incidents
 
-## 🎯 Next Phase Integration
+## Next Phase Integration
 
 ### Agent Deployment Planning
 The SIEM infrastructure is now ready for:
@@ -372,7 +374,7 @@ Prepared foundation for:
 - **Incident Response**: Automated response and notification systems
 - **Compliance Reporting**: Regulatory compliance monitoring and reporting
 
-## ✅ Deployment Summary
+## Deployment Summary
 
 ### Successfully Implemented
 - **Wazuh SIEM 4.12.0**: Latest version deployed and operational
@@ -384,10 +386,10 @@ Prepared foundation for:
 ### Current Operational Status
 | Component | Status | Accessibility |
 |-----------|--------|---------------|
-| **Wazuh Manager** | 🟢 Active | Internal network |
-| **Wazuh Indexer** | 🟢 Active | Internal components |
-| **Wazuh Dashboard** | 🟢 Active | `https://192.168.20.2` |
-| **Filebeat** | 🟢 Active | Log shipping operational |
+| **Wazuh Manager** | Active | Internal network |
+| **Wazuh Indexer** | Active | Internal components |
+| **Wazuh Dashboard** | Active | `https://192.168.20.2` |
+| **Filebeat** | Active | Log shipping operational |
 
 ### Infrastructure Integration
 - **Network Foundation**: Successfully integrated with pfSense VLAN architecture
@@ -397,5 +399,5 @@ Prepared foundation for:
 
 ---
 
-*Security Monitoring Status: ✅ Complete and Operational*  
+*Security Monitoring Status: Complete and Operational*  
 *Next Phase: [Observability Stack Deployment](03-observability-stack.md)*

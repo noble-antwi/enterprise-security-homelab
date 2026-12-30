@@ -1,10 +1,10 @@
-# 🔧 Ansible Automation Troubleshooting
+# Ansible Automation Troubleshooting
 
-## 📖 Overview
+## Overview
 
 This guide covers common issues encountered with Ansible automation platform configuration and operation within the enterprise homelab environment.
 
-## ⚙️ Ansible Configuration Issues
+## Ansible Configuration Issues
 
 ### Issue 1: Ansible Configuration Not Loading Properly
 
@@ -78,11 +78,11 @@ ansible all_in_one -m shell -a "sudo whoami"
 ```
 
 #### **Prevention Strategies**
-✅ **Test immediately** after configuration changes  
-✅ **Use ansible-config view** to verify active configuration  
-✅ **Check multiple configuration locations** (~/.ansible/, ./ansible.cfg, /etc/ansible/)  
-✅ **Verify file permissions** and ownership  
-✅ **Use user-level config** as backup option  
+**Test immediately** after configuration changes  
+**Use ansible-config view** to verify active configuration  
+**Check multiple configuration locations** (~/.ansible/, ./ansible.cfg, /etc/ansible/)  
+**Verify file permissions** and ownership  
+**Use user-level config** as backup option  
 
 ### Issue 2: Cross-Platform Package Management Failures
 
@@ -127,11 +127,11 @@ Different Linux distributions use different package managers and have different 
 ```
 
 #### **Best Practices for Cross-Platform Playbooks**
-✅ **Use conditional statements** based on `ansible_distribution`  
-✅ **Handle repository requirements** (EPEL, universe, etc.)  
-✅ **Include verification tasks** to confirm installation  
-✅ **Implement error handling** for failed installations  
-✅ **Test across all target distributions** before deployment  
+**Use conditional statements** based on `ansible_distribution`  
+**Handle repository requirements** (EPEL, universe, etc.)  
+**Include verification tasks** to confirm installation  
+**Implement error handling** for failed installations  
+**Test across all target distributions** before deployment  
 
 #### **Verification Framework**
 ```yaml
@@ -148,7 +148,7 @@ Different Linux distributions use different package managers and have different 
   when: package_version.rc == 0
 ```
 
-## 🔑 SSH Key Management Issues
+## SSH Key Management Issues
 
 ### Issue 3: SSH Keys Located in Root Account
 
@@ -180,10 +180,10 @@ ls -la ~/.ssh/id_ed25519*
 ```
 
 #### **Prevention**
-✅ **Generate SSH keys as regular user** (not root)  
-✅ **Use user-level directories** for automation keys  
-✅ **Test key access** immediately after generation  
-✅ **Verify key distribution** to managed systems  
+**Generate SSH keys as regular user** (not root)  
+**Use user-level directories** for automation keys  
+**Test key access** immediately after generation  
+**Verify key distribution** to managed systems  
 
 ### Issue 4: SSH Key Rename and Configuration
 
@@ -264,18 +264,18 @@ ssh -v wazuh-server
 ```
 
 #### **Benefits Achieved**
-✅ **Friendly Hostnames**: Use memorable names like `ssh wazuh-server`  
-✅ **Automatic Key Selection**: SSH chooses correct key automatically  
-✅ **Professional Workflow**: Enterprise-grade infrastructure management  
-✅ **Ansible Compatibility**: Seamless automation operations  
+**Friendly Hostnames**: Use memorable names like `ssh wazuh-server`  
+**Automatic Key Selection**: SSH chooses correct key automatically  
+**Professional Workflow**: Enterprise-grade infrastructure management  
+**Ansible Compatibility**: Seamless automation operations  
 
 #### **Prevention Strategies**
-✅ **Plan SSH config** before renaming keys  
-✅ **Test configuration changes** incrementally  
-✅ **Document key naming conventions** for consistency  
-✅ **Backup SSH configuration** before modifications  
+**Plan SSH config** before renaming keys  
+**Test configuration changes** incrementally  
+**Document key naming conventions** for consistency  
+**Backup SSH configuration** before modifications  
 
-## 📦 Playbook Execution Issues
+## Playbook Execution Issues
 
 ### Issue 5: Mixed Operating System Package Management
 
@@ -341,7 +341,7 @@ Playbooks designed for single OS type fail when executed against mixed infrastru
   when: htop_version.rc == 0
 ```
 
-## 🧪 Testing and Validation
+## Testing and Validation
 
 ### Comprehensive Testing Framework
 ```bash
@@ -390,7 +390,7 @@ ansible all_in_one -m shell -a "sudo whoami"
 ansible-playbook ansible/playbooks/install_htop.yml
 ```
 
-## 🔍 Advanced Troubleshooting
+## Advanced Troubleshooting
 
 ### SSH Connection Debugging
 ```bash
@@ -433,28 +433,28 @@ Host *
 mkdir -p ~/.ssh/sockets
 ```
 
-## 🎯 Best Practices Summary
+## Best Practices Summary
 
 ### SSH Key Management
-✅ **Use descriptive key names** for easy identification  
-✅ **Separate keys by purpose** (infrastructure vs. external services)  
-✅ **Implement SSH config** for automatic key selection  
-✅ **Regular key rotation** for enhanced security  
-✅ **Backup key pairs** securely  
+**Use descriptive key names** for easy identification  
+**Separate keys by purpose** (infrastructure vs. external services)  
+**Implement SSH config** for automatic key selection  
+**Regular key rotation** for enhanced security  
+**Backup key pairs** securely  
 
 ### Ansible Configuration
-✅ **Optimize ansible.cfg** for streamlined operations  
-✅ **Test configuration changes** immediately  
-✅ **Use cross-platform playbooks** for mixed environments  
-✅ **Implement proper error handling** in playbooks  
-✅ **Document automation workflows** for team collaboration  
+**Optimize ansible.cfg** for streamlined operations  
+**Test configuration changes** immediately  
+**Use cross-platform playbooks** for mixed environments  
+**Implement proper error handling** in playbooks  
+**Document automation workflows** for team collaboration  
 
 ### Operational Security
-✅ **Monitor SSH access logs** for security events  
-✅ **Regular access review** of configured hosts  
-✅ **Implement proper file permissions** for all SSH files  
-✅ **Use modern key algorithms** (ED25519 preferred)  
-✅ **Maintain automation documentation** for troubleshooting  
+**Monitor SSH access logs** for security events  
+**Regular access review** of configured hosts  
+**Implement proper file permissions** for all SSH files  
+**Use modern key algorithms** (ED25519 preferred)  
+**Maintain automation documentation** for troubleshooting  
 
 ---
 
