@@ -159,10 +159,18 @@
   </rule>
 
   <!--
-    100508: a sign-in refused because the account is locked out (or the
-    login is otherwise not allowed). Vault answers "permission denied" here,
-    not "invalid credentials", even when the password is right. Scoped to
-    login paths, because the web UI raises "permission denied" on page load.
+    100508: someone tried to sign in to a locked account.
+
+    Vault locks an account after 5 failed sign-ins in a row. While it is
+    locked, Vault refuses every sign-in with "permission denied", even
+    with the right password. So this rule asks:
+      1. Is this Vault's answer (type = response)?
+      2. Was it a sign-in (the path is auth/<method>/login)?
+      3. Did Vault say exactly "permission denied"?
+
+    Why check that it was a sign-in: the Vault web page also gets
+    "permission denied" for pages a user is not allowed to see. Those
+    are normal, so they must not count here.
   -->
   <rule id="100508" level="8">
     <if_sid>100500</if_sid>
