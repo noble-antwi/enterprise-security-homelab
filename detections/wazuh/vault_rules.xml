@@ -124,9 +124,14 @@
   </rule>
 
   <!--
-    100507: password guessing that worked. A sign-in from an address that
-    failed several times in the last 5 minutes. Kept below Vault's own user
-    lockout (5 failures), which would otherwise refuse the sign-in.
+    100507: guessing that worked. A successful sign-in (100506) from an
+    address that failed at least 3 times (100501) in the last 5 minutes.
+    It counts 100501, so it covers wrong usernames as well as wrong
+    passwords: 3 guessed usernames, then a sign-in from the same address,
+    also fires. Counted per address, not per account, so a spray across
+    several accounts that ends in one success is caught too.
+    Kept below Vault's own user lockout (5 failures), which would otherwise
+    refuse the sign-in (see 100508).
   -->
   <rule id="100507" level="12" frequency="3" timeframe="300">
     <if_sid>100506</if_sid>
