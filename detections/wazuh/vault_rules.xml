@@ -110,12 +110,20 @@
   </rule>
 
   <!--
-    100506: a successful sign-in. A login response that issued a token is the
-    definition of success; a failure issues nothing and carries an error.
-    The path check keeps token renewals (which also carry a token) out, and
-    already covers the OIDC callback that Keycloak sign-in will use.
-    The token is never in the log: Vault HMACs it, so the value only proves
-    a token was issued ("hmac-sha256:..."), it cannot be used.
+    100506: someone signed in to Vault successfully.
+
+    How we know it worked: when a sign-in works, Vault gives the person a
+    token (like a visitor badge). A failed sign-in gets no token. So the
+    rule asks three questions:
+      1. Is this Vault's answer (type = response)?
+      2. Was it a sign-in (the path is auth/<method>/login)?
+         The second pattern is for signing in through Keycloak later.
+      3. Was a token given out (client_token is filled in)?
+    All three yes = a successful sign-in.
+
+    The real token is never written to the log. Vault scrambles it first,
+    which is why the value starts "hmac-sha256:". It proves a token was
+    given out, but nobody can use it.
   -->
   <rule id="100506" level="3">
     <if_sid>100500</if_sid>
@@ -126,14 +134,18 @@
   </rule>
 
   <!--
-    100507: guessing that worked. A successful sign-in (100506) from an
-    address that failed at least 3 times (100501) in the last 5 minutes.
-    It counts 100501, so it covers wrong usernames as well as wrong
-    passwords: 3 guessed usernames, then a sign-in from the same address,
-    also fires. Counted per address, not per account, so a spray across
-    several accounts that ends in one success is caught too.
-    Kept below Vault's own user lockout (5 failures), which would otherwise
-    refuse the sign-in (see 100508).
+    100507: someone kept guessing, and then got in.
+
+    It fires when one computer has 3 failed sign-ins (rule 100501) within
+    5 minutes and then a successful sign-in (rule 100506).
+    That pattern is what a successful password guess looks like.
+
+    Wrong usernames count as failures too, because rule 100501 catches both.
+    It watches the computer (the address), not the account, so trying
+    several accounts and getting into one is also caught.
+
+    Why 3 and not 5: Vault locks an account after 5 failures, and a locked
+    account cannot sign in at all (rule 100508 catches that).
   -->
   <rule id="100507" level="12" frequency="3" timeframe="300">
     <if_sid>100506</if_sid>
